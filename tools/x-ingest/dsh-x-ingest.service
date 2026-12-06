@@ -5,10 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-Environment=HOME=/home/koppe
-Environment=MUSE_HUB=/home/koppe/muse-hub
-Environment=PATH=/home/koppe/.local/bin:/home/koppe/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
-ExecStart=/home/koppe/.local/bin/x-ingest run
+Environment=HOME=%h
+Environment=MUSE_HUB=%h/muse-hub
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/x-ingest run
 StandardOutput=journal
 StandardError=journal
 TimeoutStartSec=900
