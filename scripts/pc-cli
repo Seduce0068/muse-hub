@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Zero-dependency CLI wrapper for pc-bridge-gw (/cli/*)."""
+"""Zero-dependency CLI wrapper for pc-bridge-gw (/cli/*).
+
+Rust port: scripts/pc-cli.rs (used locally). This Python version stays as the
+portable entry point for VMs without a cargo/rust-script toolchain.
+"""
 
 from __future__ import annotations
 
