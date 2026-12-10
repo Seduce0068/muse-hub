@@ -2,18 +2,38 @@
 # Gemini Task VM bootstrap for pc-cli.
 # Canonical implementation is the Rust port (scripts/pc-cli.rs); the Python
 # version (scripts/pc-cli) is the portable fallback for VMs without a
-# cargo/rust-script toolchain. Preference order here: Rust when rust-script
-# is available, Python otherwise. Installs into ~/.cargo/bin (a directory
-# observed to survive VM re-initialisation alongside ~/.config/gh) using
-# the existing `gh` login. Idempotent; never prints secret values.
+# cargo/rust-script toolchain. Preference order here: install the Rust
+# toolchain (rustup, minimal profile) and rust-script when missing, use
+# the Rust port, and only fall back to Python if installation fails.
+# Installs into ~/.cargo/bin (a directory observed to survive VM
+# re-initialisation alongside ~/.config/gh) using the existing `gh`
+# login. Idempotent; never prints secret values.
 # Why bash at all: the bootstrap must run before any toolchain exists.
 set -euo pipefail
 
 mkdir -p "$HOME/.cargo/bin" "$HOME/.config/cloudflare"
+export PATH="$HOME/.cargo/bin:$PATH"
 
 fetch_script() { # $1 = repo file path, $2 = destination
   gh api "repos/Seduce0068/muse-hub/contents/$1" --jq .content | base64 -d > "$2"
 }
+
+# Install Rust (rustup minimal) and rust-script when missing. Failures are
+# non-fatal: the Python fallback below keeps pc-cli usable.
+if ! command -v rust-script >/dev/null 2>&1; then
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "pc-cli-bootstrap: installing Rust toolchain (rustup minimal)..." >&2
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+      | sh -s -- -y --profile minimal --no-modify-path 2>/dev/null \
+      || echo "pc-cli-bootstrap: rustup install failed; will fall back to Python" >&2
+    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+  fi
+  if command -v cargo >/dev/null 2>&1 && ! command -v rust-script >/dev/null 2>&1; then
+    echo "pc-cli-bootstrap: installing rust-script via cargo..." >&2
+    cargo install rust-script --locked 2>/dev/null \
+      || echo "pc-cli-bootstrap: rust-script install failed; will fall back to Python" >&2
+  fi
+fi
 
 if command -v rust-script >/dev/null 2>&1; then
   fetch_script scripts/pc-cli.rs "$HOME/.cargo/bin/pc-cli.rs"
