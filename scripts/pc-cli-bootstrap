@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
-# Gemini Task VM bootstrap for pc-cli (Python portable entry point).
-# Why bash: the VM rootfs re-initialisation wipes ~/.local/bin and shell
-# init files, and the VM has no cargo/rust-script toolchain, so the Rust
-# port cannot run there. This script installs the Python entry point from
-# the public muse-hub repository into ~/.cargo/bin (a directory observed
-# to survive VM re-initialisation alongside ~/.config/gh), using the
-# existing `gh` login. It is idempotent and never prints secret values.
+# Gemini Task VM bootstrap for pc-cli.
+# Canonical implementation is the Rust port (scripts/pc-cli.rs); the Python
+# version (scripts/pc-cli) is the portable fallback for VMs without a
+# cargo/rust-script toolchain. Preference order here: Rust when rust-script
+# is available, Python otherwise. Installs into ~/.cargo/bin (a directory
+# observed to survive VM re-initialisation alongside ~/.config/gh) using
+# the existing `gh` login. Idempotent; never prints secret values.
+# Why bash at all: the bootstrap must run before any toolchain exists.
 set -euo pipefail
 
 mkdir -p "$HOME/.cargo/bin" "$HOME/.config/cloudflare"
 
-gh api repos/Seduce0068/muse-hub/contents/scripts/pc-cli --jq .content \
-  | base64 -d > "$HOME/.cargo/bin/pc-cli"
-chmod 700 "$HOME/.cargo/bin/pc-cli"
+fetch_script() { # $1 = repo file path, $2 = destination
+  gh api "repos/Seduce0068/muse-hub/contents/$1" --jq .content | base64 -d > "$2"
+}
+
+if command -v rust-script >/dev/null 2>&1; then
+  fetch_script scripts/pc-cli.rs "$HOME/.cargo/bin/pc-cli.rs"
+  chmod 600 "$HOME/.cargo/bin/pc-cli.rs"
+  printf '#!/usr/bin/env bash\nexec rust-script "$HOME/.cargo/bin/pc-cli.rs" "$@"\n' \
+    > "$HOME/.cargo/bin/pc-cli"
+  chmod 700 "$HOME/.cargo/bin/pc-cli"
+else
+  fetch_script scripts/pc-cli "$HOME/.cargo/bin/pc-cli"
+  chmod 700 "$HOME/.cargo/bin/pc-cli"
+fi
 
 # Token supply: prefer the VM secret env at runtime; only materialise the
 # env file (0600) when the env value is present. Never echo the value.
