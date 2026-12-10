@@ -180,10 +180,10 @@ def main() -> int:
         tool_args = {"path": args.path}
     elif args.cmd == "git-status":
         tool_name = "pc.git_status"
-        tool_args = {"path": args.path}
+        tool_args = {"repo_path": args.path}
     elif args.cmd == "git-diff":
         tool_name = "pc.git_diff"
-        tool_args = {"path": args.path}
+        tool_args = {"repo_path": args.path}
     elif args.cmd == "ask":
         tool_name = "pc.dsh_ask"
         tool_args = {"prompt": args.prompt}
