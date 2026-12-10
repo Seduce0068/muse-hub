@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Gemini Task VM bootstrap for pc-cli (Python portable entry point).
+# Why bash: the VM rootfs re-initialisation wipes ~/.local/bin and shell
+# init files, and the VM has no cargo/rust-script toolchain, so the Rust
+# port cannot run there. This script installs the Python entry point from
+# the public muse-hub repository into ~/.cargo/bin (a directory observed
+# to survive VM re-initialisation alongside ~/.config/gh), using the
+# existing `gh` login. It is idempotent and never prints secret values.
+set -euo pipefail
+
+mkdir -p "$HOME/.cargo/bin" "$HOME/.config/cloudflare"
+
+gh api repos/Seduce0068/muse-hub/contents/scripts/pc-cli --jq .content \
+  | base64 -d > "$HOME/.cargo/bin/pc-cli"
+chmod 700 "$HOME/.cargo/bin/pc-cli"
+
+# Token supply: prefer the VM secret env at runtime; only materialise the
+# env file (0600) when the env value is present. Never echo the value.
+if [ -n "${PC_CLI_TOKEN:-}" ] && [ ! -f "$HOME/.config/cloudflare/pc-bridge-cli.env" ]; then
+  (umask 077; printf 'CLI_TOKEN=%s\n' "$PC_CLI_TOKEN" > "$HOME/.config/cloudflare/pc-bridge-cli.env")
+  chmod 600 "$HOME/.config/cloudflare/pc-bridge-cli.env"
+fi
+
+export PATH="$HOME/.cargo/bin:$PATH"
+
+# Best effort: keep ~/.local/bin/pc-cli as a symlink for tools that look there.
+mkdir -p "$HOME/.local/bin" 2>/dev/null || true
+ln -sf "$HOME/.cargo/bin/pc-cli" "$HOME/.local/bin/pc-cli" 2>/dev/null || true
+
+# Persist PATH via the cargo env file if it exists (idempotent append).
+if [ -f "$HOME/.cargo/env" ] && ! grep -Fq '. "$HOME/.cargo/env"' "$HOME/.bashrc" 2>/dev/null; then
+  printf '\n[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"\n' >> "$HOME/.bashrc"
+fi
+
+if "$HOME/.cargo/bin/pc-cli" tools >/dev/null 2>&1; then
+  echo "pc-cli:OK"
+else
+  echo "pc-cli:FAIL (exit=$?)"
+  exit 1
+fi
