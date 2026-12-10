@@ -231,11 +231,11 @@ fn parse_args(args: &[String]) -> Result<Cmd, String> {
         }
         "git-status" => {
             need(1)?;
-            Ok(Cmd::Tool("pc.git_status".to_string(), json!({"path": rest[0]})))
+            Ok(Cmd::Tool("pc.git_status".to_string(), json!({"repo_path": rest[0]})))
         }
         "git-diff" => {
             need(1)?;
-            Ok(Cmd::Tool("pc.git_diff".to_string(), json!({"path": rest[0]})))
+            Ok(Cmd::Tool("pc.git_diff".to_string(), json!({"repo_path": rest[0]})))
         }
         "ask" => {
             need(1)?;
