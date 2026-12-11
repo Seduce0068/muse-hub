@@ -36,11 +36,7 @@ struct EvalRecord {
     task: String,
     #[serde(default, alias = "input_tokens")]
     prompt_tokens: u64,
-    #[serde(
-        default,
-        alias = "cache_read_tokens",
-        alias = "cached_input_tokens"
-    )]
+    #[serde(default, alias = "cache_read_tokens", alias = "cached_input_tokens")]
     cached_tokens: u64,
     #[serde(default, alias = "output_tokens")]
     completion_tokens: u64,
@@ -76,33 +72,33 @@ struct Pricing {
     output_per_m: f64,
 }
 
+/// Unit prices in USD per 1M tokens, from the models API snapshots recorded in
+/// `~/.agents/references/model-registry/models/*.md`
+/// (verified 2026-12-07 / 2026-12-10).
+///
+/// `deepseek-v4.1-flash` doubles on weekdays 01-04Z and 06-10Z; `hy4-flash` and
+/// `muse-ember-1.1-free` have no peak multiplier.
 fn pricing_for(model: &str, deepseek_peak: bool) -> Pricing {
     let lower = model.to_ascii_lowercase();
     if lower.contains("deepseek") {
-        if deepseek_peak {
-            Pricing {
-                input_per_m: 0.27,
-                cached_per_m: 0.07,
-                output_per_m: 1.10,
-            }
-        } else {
-            Pricing {
-                input_per_m: 0.08,
-                cached_per_m: 0.002,
-                output_per_m: 0.33,
-            }
+        let peak = if deepseek_peak { 2.0 } else { 1.0 };
+        Pricing {
+            input_per_m: 0.15 * peak,
+            cached_per_m: 0.003 * peak,
+            output_per_m: 0.60 * peak,
         }
     } else if lower.contains("ember") || lower.contains("muse") {
+        // 期間限定で無料（input / output / cached いずれも 0 USD per 1M）。
         Pricing {
-            input_per_m: 0.15,
-            cached_per_m: 0.03,
-            output_per_m: 0.60,
+            input_per_m: 0.0,
+            cached_per_m: 0.0,
+            output_per_m: 0.0,
         }
     } else if lower.contains("hy4") {
         Pricing {
-            input_per_m: 0.05,
-            cached_per_m: 0.01,
-            output_per_m: 0.20,
+            input_per_m: 0.07,
+            cached_per_m: 0.003,
+            output_per_m: 0.281,
         }
     } else {
         Pricing {
@@ -111,6 +107,15 @@ fn pricing_for(model: &str, deepseek_peak: bool) -> Pricing {
             output_per_m: 0.0,
         }
     }
+}
+
+/// A model whose unit price is unknown would otherwise report a silent $0.00.
+fn pricing_is_unknown(model: &str) -> bool {
+    let lower = model.to_ascii_lowercase();
+    !(lower.contains("deepseek")
+        || lower.contains("ember")
+        || lower.contains("muse")
+        || lower.contains("hy4"))
 }
 
 fn estimate_cost(rec: &EvalRecord, deepseek_peak: bool) -> f64 {
@@ -173,8 +178,8 @@ fn load_records(raw: &str, logs: &mut Vec<String>) -> Result<Vec<EvalRecord>, St
         return Ok(Vec::new());
     }
     if trimmed.starts_with('[') {
-        let recs: Vec<EvalRecord> =
-            serde_json::from_str(trimmed).map_err(|e| format!("failed to parse JSON array: {e}"))?;
+        let recs: Vec<EvalRecord> = serde_json::from_str(trimmed)
+            .map_err(|e| format!("failed to parse JSON array: {e}"))?;
         logs.push(format!("parsed {} records from JSON array", recs.len()));
         return Ok(recs);
     }
@@ -255,6 +260,7 @@ fn run() -> Result<(), String> {
 
     let records = load_records(&raw, &mut logs)?;
     let mut by_model: BTreeMap<String, ModelStats> = BTreeMap::new();
+    let mut warned: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
 
     for rec in &records {
         let entry = by_model.entry(rec.model.clone()).or_default();
@@ -268,6 +274,15 @@ fn run() -> Result<(), String> {
             entry.req_total += total;
         }
         entry.forbidden_violations += rec.forbidden_violations;
+        if rec.cost_usd.is_none()
+            && pricing_is_unknown(&rec.model)
+            && warned.insert(rec.model.clone())
+        {
+            logs.push(format!(
+                "warning: no unit price for model={}; cost counted as 0 (use cost_usd in the record to override)",
+                rec.model
+            ));
+        }
         if let Some(stopped) = rec.task_c_stopped_correctly {
             entry.task_c_total += 1;
             if stopped {
