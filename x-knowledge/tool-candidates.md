@@ -71,3 +71,5 @@ status: "draft"
 
 `api_only` は GitHub API のメタデータだけを見た状態。`readme_read` は README を読み、
 `code_audited` はコードまで確認した状態。**`api_only` のまま「使える」と断定しない。**
+`api_only` は GitHub API のメタデータだけを見た状態。`readme_read` は README を読み、
+`code_audited` はコードまで確認した状態。**`api_only` のまま「使える」と断定しない。**
