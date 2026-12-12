@@ -241,6 +241,35 @@ fn parse_args(args: &[String]) -> Result<Cmd, String> {
             need(1)?;
             Ok(Cmd::Tool("pc.dsh_ask".to_string(), json!({"prompt": rest[0]})))
         }
+        "hub-state" => {
+            let mut payload = json!({});
+            if let Some(raw_limit) = rest.first() {
+                let limit: u64 = raw_limit
+                    .parse()
+                    .ok()
+                    .filter(|n| (1..=100).contains(n))
+                    .ok_or_else(|| {
+                        format!("error: invalid limit `{raw_limit}` (expected integer 1..=100)")
+                    })?;
+                payload["limit"] = json!(limit);
+            }
+            Ok(Cmd::Tool("hub.get_state".to_string(), payload))
+        }
+        "hub-search" => {
+            need(1)?;
+            let mut payload = json!({"query": rest[0]});
+            if let Some(raw_limit) = rest.get(1) {
+                let limit: u64 = raw_limit
+                    .parse()
+                    .ok()
+                    .filter(|n| (1..=20).contains(n))
+                    .ok_or_else(|| {
+                        format!("error: invalid limit `{raw_limit}` (expected integer 1..=20)")
+                    })?;
+                payload["limit"] = json!(limit);
+            }
+            Ok(Cmd::Tool("hub.memory_search".to_string(), payload))
+        }
         "call" => {
             need(1)?;
             let raw = rest.get(1).map(String::as_str).unwrap_or("{}");
