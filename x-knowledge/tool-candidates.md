@@ -42,12 +42,14 @@ status: "draft"
 | [EricJujianZou/rederive](https://github.com/EricJujianZou/rederive) | - | skill_md | 2299 | MIT | 2026-11-19 | 健全 | 候補 | readme_read | AI生成コードを逆質問で再設計・理解させるAgent Skills互換スキル |
 | [openai/mcpfs](https://github.com/openai/mcpfs) | - | cli | 2274 | Apache-2.0 | 2026-12-01 | 健全 | 導入済み | readme_read | MCPサーバをFUSE/virtio-fsで読取専用FS化するRust製ツール（ |
 | [robbietilton/Editroom](https://github.com/robbietilton/Editroom) | - | gui_app | 2092 | MIT | 2026-12-06 | 健全 | 却下 | readme_read | macOS専用Swift製動画編集アプリ。ヘッドレスLinux VM不可（con |
+| [MaryCache/imozuru](https://github.com/MaryCache/imozuru) | - | skill_md | 1980 | MIT | 2026-12-11 | 健全 | 候補 | code_audited | 一次資料の原文保存(imozuru)＋検証統合・知識地図(imogui)の2枚看 |
 | [ffroliva/gflow-cli](https://github.com/ffroliva/gflow-cli) | - | cli | 1536 | MIT | 2026-12-06 | 健全 | 候補 | readme_read | Google Flow（Veo/Imagen）を操作するMITライセンスのCLI |
 | [harbor-framework/terminal-bench](https://github.com/harbor-framework/terminal-bench) | - | cli | 1201 | Apache-2.0 | 2026-12-05 | 健全 | 候補 | readme_read | ターミナルエージェントの能力測定用オープンベンチマーク基盤 |
 | [jasonbitsmith/muse-skills](https://github.com/jasonbitsmith/muse-skills) | - | skill_md | 1172 | none | 2026-10-20 | 注意 | 却下 | readme_read | Muse向け300小技集（中国語）。★1172だがライセンス未設定のためルール上 |
 | [win4r/MuseAI-Skills](https://github.com/win4r/MuseAI-Skills) | - | skill_md | 881 | none | 2026-12-01 | 注意 | 却下 | readme_read | Muse内蔵68スキルの非公式アーカイブ。ライセンス未設定・宣伝含みのため却下 |
 | [kgmkm/muse-grok-x-search](https://github.com/kgmkm/muse-grok-x-search) | - | skill_md | 605 | MIT | 2026-12-01 | 健全 | 監視 | readme_read | Grok Build CLI経由のMuse用X検索スキル。要SuperGrok/ |
 | [nyanshiba/muse-tan](https://github.com/nyanshiba/muse-tan) | - | skill_md | 485 | MIT | 2026-12-04 | 健全 | 監視 | readme_read | APIキー・ブラウザ不要でX投稿/スレッド/記事を読むPython単一ファイルコ |
+| [foxn2000/grove-deep-research](https://github.com/foxn2000/grove-deep-research) | - | skill_md | 123 | MIT | 2026-12-09 | 健全 | 監視 | code_audited | AB-MCTS問いの木探索(grove-insight)と並列検索(grove- |
 | [MuseAiBot/Top-MuseAi-Projects](https://github.com/MuseAiBot/Top-MuseAi-Projects) | - | catalog | 14 | MIT | 2026-12-01 | 注意 | 却下 | readme_read | Muse関連237プロジェクトの静的検索カタログ。★14（100未満）のためツー |
 | [ryogrid/deepwiki-with-muse](https://github.com/ryogrid/deepwiki-with-muse) | - | cli | 1 | none | 2026-12-04 | 注意 | 却下 | readme_read | Muse向けDeepWiki風Markdown生成CLI。★1・ライセンス未設定 |
 | [ryogrid/JomoDB_Zeta](https://github.com/ryogrid/JomoDB_Zeta) | - | cli | 1 | MIT | 2026-12-06 | 注意 | 却下 | readme_read | Linux/macOS向けC++23組込KVストア（Lean検証含む）。★1のた |
